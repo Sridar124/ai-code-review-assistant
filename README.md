@@ -1,9 +1,23 @@
-
 # AI Code Review Assistant
 
-An AI-powered code review backend built using Java, Spring Boot, and the Groq API. It accepts source code through a REST API and generates structured code review reports with actionable recommendations.
+An AI-powered code review backend built using **Java 21, Spring Boot, and Groq API**. This application analyzes source code through a REST API and generates structured code review reports containing quality scores, potential bugs, complexity analysis, security observations, and improvement suggestions.
 
-## Features
+## 🚀 Live Deployment
+
+**Live API Base URL:**  
+https://ai-code-review-assistant-fkdj.onrender.com
+
+**Code Review Endpoint:**  
+`POST https://ai-code-review-assistant-fkdj.onrender.com/api/reviews`
+
+**Deployment Platform:** Render  
+**Containerization:** Docker
+
+> This project provides a backend REST API. Use Postman or another API client to submit code for review.
+
+---
+
+## ✨ Features
 
 - AI-powered source code analysis using Groq API
 - Automated code quality scoring
@@ -14,11 +28,11 @@ An AI-powered code review backend built using Java, Spring Boot, and the Groq AP
 - Corrected code generation
 - Actionable code improvement suggestions
 - Structured JSON API responses
-- Rule-based checks for TODO comments and System.out.println statements
+- Rule-based checks for TODO comments and `System.out.println` statements
 - Credential masking before sending source code to the AI service
 - Request validation and error handling
 
-## Technologies Used
+## 🛠️ Technologies Used
 
 | Technology | Purpose |
 |---|---|
@@ -29,47 +43,49 @@ An AI-powered code review backend built using Java, Spring Boot, and the Groq AP
 | Jackson | JSON Processing |
 | Maven | Build Tool |
 | Jakarta Validation | Request Validation |
+| Docker | Application Containerization |
+| Render | Cloud Deployment |
 | Postman | API Testing |
 | Git & GitHub | Version Control |
 
-## How It Works
+## ⚙️ How It Works
 
 1. The client submits source code and its programming language through the REST API.
 2. Spring Boot validates the incoming request.
-3. Rule-based checks identify TODO markers and System.out.println usage.
+3. Rule-based checks identify TODO markers and `System.out.println` usage.
 4. Recognized credential patterns are masked before external AI processing.
-5. The Groq API analyses the submitted source code using a structured review prompt.
+5. The Groq API analyzes the submitted source code using a structured review prompt.
 6. The AI response is parsed into Java response models.
 7. AI-generated suggestions and rule-based suggestions are combined.
-8. The application returns the final code review as a JSON response.
+8. The application returns the final code review as a structured JSON response.
 
-## Code Review Capabilities
+## 🧠 Code Review Capabilities
 
-The AI review generates:
+The generated review includes:
 
 - Code quality score
 - Review summary
 - Potential bugs
 - Time and space complexity analysis
 - Performance observations
-- Security findings with severity and recommendations
+- Security findings
 - Code quality observations
 - Improvement suggestions
 - Corrected source code
 
-The analysis is AI-generated and should be reviewed by developers before applying suggested changes.
+The analysis is AI-generated and should be independently reviewed by developers before applying suggested changes.
 
-## Security
+## 🔐 Security
 
-- Recognizes common credential patterns such as API keys, passwords and tokens.
+- Recognizes common credential patterns such as API keys, passwords, and tokens.
 - Masks recognized secrets before sending submitted code to the Groq API.
 - Masks recognized original secrets in generated review output.
 - Treats submitted source code as untrusted input in the AI review prompt.
 - Uses an environment variable for Groq API authentication.
 
-**Note:** Secret masking is pattern-based and is not a substitute for a dedicated secrets scanner.
+**Security Note:** Secret masking is pattern-based and is not a substitute for a dedicated secrets scanner. AI-generated security findings should not be treated as a guarantee that code is secure.
 
-## API Documentation
+## 📡 API Documentation
 
 ### Code Review Endpoint
 
@@ -78,9 +94,12 @@ The analysis is AI-generated and should be reviewed by developers before applyin
 | HTTP Method | POST |
 | Endpoint | `/api/reviews` |
 | Content-Type | `application/json` |
-| Server | `http://localhost:8080` |
+| Local URL | `http://localhost:8080/api/reviews` |
+| Live URL | `https://ai-code-review-assistant-fkdj.onrender.com/api/reviews` |
 
 ### Sample Request
+
+**Request Body:**
 
 ```json
 {
@@ -89,20 +108,30 @@ The analysis is AI-generated and should be reviewed by developers before applyin
 }
 ```
 
-### Response Structure
+### Sample Response Structure
 
-The API returns a JSON response containing:
+```json
+{
+  "language": "Java",
+  "summary": "A minimal Java program that prints Hello World.",
+  "qualityScore": 100,
+  "complexityAnalysis": {
+    "timeComplexity": "O(1)",
+    "spaceComplexity": "O(1)",
+    "algorithm": "Printing a constant string",
+    "explanation": "Constant time and space usage.",
+    "confidence": "HIGH"
+  },
+  "bugs": [],
+  "performanceIssues": [],
+  "securityFindings": [],
+  "codeQuality": [],
+  "suggestions": [],
+  "correctedCode": "..."
+}
+```
 
-- `language`
-- `summary`
-- `qualityScore`
-- `complexityAnalysis`
-- `bugs`
-- `performanceIssues`
-- `securityFindings`
-- `codeQuality`
-- `suggestions`
-- `correctedCode`
+*The response above illustrates the response structure. Actual AI-generated results may vary.*
 
 ### Request Validation
 
@@ -112,12 +141,26 @@ The API returns a JSON response containing:
 - Source code length is limited to 20,000 characters.
 - Invalid requests return HTTP 400 Bad Request.
 
-## Installation and Setup
+## 🐳 Docker Deployment
+
+The application uses a multi-stage Docker build.
+
+**Build process:**
+
+1. Maven build stage compiles the Spring Boot application.
+2. Runtime stage uses Eclipse Temurin Java 21 JRE.
+3. The generated JAR is copied into the runtime image.
+4. The application starts using the configured server port.
+
+This allows the application to be built inside Docker without requiring a pre-existing local `target` folder.
+
+## 💻 Installation and Local Setup
 
 ### Prerequisites
 
 - Java JDK 21
 - Git
+- Maven (or Maven Wrapper)
 - Groq API key
 
 ### Step 1: Clone the Repository
@@ -132,33 +175,47 @@ cd ai-code-review-assistant
 
 Set your Groq API key as an environment variable.
 
-For Windows PowerShell:
+**Windows PowerShell:**
 
 ```powershell
 $env:GROQ_API_KEY = "your_groq_api_key"
 ```
 
-Keep the key private. Never commit API credentials to GitHub.
+Keep your API key private. Never commit API credentials to GitHub.
 
 ### Step 3: Run Tests
+
+If the Maven Wrapper is available:
 
 ```powershell
 .\mvnw.cmd test
 ```
 
+Alternatively:
+
+```bash
+mvn test
+```
+
 ### Step 4: Start the Application
+
+Using Maven Wrapper:
 
 ```powershell
 .\mvnw.cmd spring-boot:run
 ```
 
-The application starts at:
+Alternatively:
 
-```text
-http://localhost:8080
+```bash
+mvn spring-boot:run
 ```
 
-## Testing and Verification
+The application starts at:
+
+`http://localhost:8080`
+
+## 🧪 Testing and Verification
 
 ### Automated Tests
 
@@ -166,11 +223,11 @@ Latest local test execution:
 
 | Metric | Result |
 |---|---:|
-| Tests run | 11 |
+| Tests Run | 11 |
 | Failures | 0 |
 | Errors | 0 |
 | Skipped | 0 |
-| Build status | BUILD SUCCESS |
+| Build Status | BUILD SUCCESS |
 
 ### Manual API Verification
 
@@ -188,10 +245,11 @@ The following scenarios were tested using Postman:
 | TODO and logging suggestions | Passed |
 | Blank input validation | HTTP 400 |
 | Sample prompt-injection attempt | Passed |
+| Live Render API request | Successful |
 
 Java and Python were manually tested. A single Python review request returned in approximately 2.45 seconds; this is an individual observation, not a performance benchmark.
 
-## Project Screenshots
+## 📸 Project Screenshots
 
 ### 1. API Review Result
 
@@ -201,14 +259,25 @@ Java and Python were manually tested. A single Python review request returned in
 
 ![AI Code Review Details](screenshots/code-review-details.png)
 
-## Current Limitations
+## 📌 Current Limitations
 
 - The project currently exposes a REST API and does not include a separate frontend UI.
 - AI-generated analysis may vary between requests.
 - AI findings and corrected code should be independently reviewed before production use.
 - The application does not automatically execute or apply generated corrected code.
+- The Render free instance may take some time to respond after periods of inactivity.
 
-## Author
+## 🔮 Future Enhancements
+
+- Develop a frontend interface for submitting and reviewing code.
+- Support additional programming languages.
+- Introduce authentication and authorization.
+- Add API rate limiting.
+- Improve automated security scanning.
+- Add monitoring and logging.
+- Introduce CI/CD automation.
+
+## 👨‍💻 Author
 
 **SRIDAR L S**
 
@@ -217,4 +286,4 @@ Java and Python were manually tested. A single Python review request returned in
 
 ---
 
-Developed as a practical project demonstrating Java backend development, REST API design, and AI integration.
+Developed as a practical project demonstrating Java backend development, REST API design, Docker containerization, cloud deployment, and AI integration.
